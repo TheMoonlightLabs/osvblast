@@ -1,0 +1,21 @@
+name: "OSV Blast CVE Gate"
+description: "Zero-install edge CVE blast-radius & SARIF 2.1.0 scanner powered by OSV.dev"
+inputs:
+  manifest_path:
+    description: "Path to package.json, requirements.txt, or Cargo.toml"
+    required: false
+    default: "package.json"
+  manifest_type:
+    description: "Manifest type (package.json | requirements.txt | Cargo.toml)"
+    required: false
+    default: "package.json"
+runs:
+  using: "composite"
+  steps:
+    - name: Run OSV Blast Scan
+      shell: bash
+      run: |
+        MANIFEST=$(jq -Rs . < "${{ inputs.manifest_path }}")
+        curl -sf -X POST https://app-osvblast.sorcora.com/api/scan \
+          -H "content-type: application/json" \
+          -d "{\"type\":\"${{ inputs.manifest_type }}\",\"manifest\":${MANIFEST}}" | jq '{durationMs, packagesScanned, findings: (.findings | length)}'
