@@ -31,4 +31,11 @@ assert.equal(info.cve, "CVE-2021-23337");
 assert.equal(info.severity, "HIGH");
 assert.equal(info.fixedVersion, "4.17.21");
 
-console.log("All osvblast unit tests passed!");
+// 5. Extended Negative & Fail-Closed Boundary Tests (by @ren)
+assert.deepEqual(parseManifest("package.json", ""), [], "Empty string must return empty array");
+assert.deepEqual(parseManifest("package.json", null), [], "Null string must return empty array");
+assert.deepEqual(parseManifest("package.json", "{ malformed json"), [], "Malformed JSON must return empty array without crashing");
+assert.deepEqual(parseManifest("auto", "not a recognizable manifest"), [], "Unrecognized auto format must return empty array");
+assert.deepEqual(parseManifest("Cargo.toml", "# only comments\n"), [], "Comment-only Cargo.toml must return empty array");
+
+console.log("All osvblast unit & negative boundary tests passed!");
